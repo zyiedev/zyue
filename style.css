@@ -1,0 +1,563 @@
+/* ===== Tokens ===== */
+:root {
+  --bg: #000000;
+  --green: #00ff41;
+  --green-bright: #b8ffc8;
+  --red: #ff3b3b;
+  --amber: #ffe066;
+  --text: #f0f4f0;
+  --text-muted: #a8b8a8;
+  --dot-offline: #444;
+  --dot-online: #00ff41;
+  --dot-idle: #ffe066;
+  --dot-dnd: #ff3b3b;
+  --font-hacker: "Press Start 2P", system-ui, monospace;
+  --font-terminal: "VT323", ui-monospace, monospace;
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 180ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #000;
+  color: var(--green);
+  font-family: var(--font-terminal);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* ===== Matrix ===== */
+#matrix-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background: #000;
+  display: block;
+  pointer-events: none;
+}
+
+.matrix-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    transparent 10%,
+    rgba(0, 0, 0, 0.25) 50%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+}
+
+/* ===== Intro ===== */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: opacity 0.5s var(--ease), visibility 0.5s;
+}
+
+.intro-overlay.is-gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-text {
+  margin: 0;
+  max-width: min(98vw, 60ch);
+  text-align: center;
+  font-family: var(--font-hacker);
+  font-size: clamp(0.7rem, 2.8vw, 0.95rem);
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  color: var(--green);
+  text-shadow: 0 0 18px rgba(0, 255, 65, 0.55);
+  animation: introPulse 2.2s ease-in-out infinite;
+}
+
+.intro-hint {
+  display: none;
+}
+
+@keyframes introPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* ===== Profile ===== */
+.profile {
+  /* cố định full viewport → card luôn chính giữa màn hình */
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+}
+
+.profile[hidden] { display: none !important; }
+
+.profile-tilt {
+  /* luôn nằm chính giữa; tilt xoay quanh tâm */
+  position: relative;
+  left: 0;
+  top: 0;
+  transform: none;
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: none;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+/* ===== LIQUID GLASS CARD ===== */
+.profile-card {
+  position: relative;
+  width: min(520px, 92vw);
+  padding: 36px 28px;
+  border-radius: var(--radius-lg);
+  transform-style: preserve-3d;
+  isolation: isolate;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(0, 255, 65, 0.06) 35%,
+      rgba(255, 255, 255, 0.04) 60%,
+      rgba(0, 255, 65, 0.05) 100%
+    ),
+    rgba(10, 25, 12, 0.22);
+
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 65, 0.12),
+    0 30px 60px rgba(0, 0, 0, 0.35),
+    0 0 80px rgba(0, 255, 65, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.15);
+
+  backdrop-filter: blur(22px) saturate(1.8) brightness(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.08);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  text-align: center;
+}
+
+.liquid-shine {
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(
+    circle at 28% 18%,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0.08) 22%,
+    transparent 48%
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 0;
+  animation: liquidDrift 8s ease-in-out infinite alternate;
+}
+
+@keyframes liquidDrift {
+  0%   { transform: translate(-10%, -8%) scale(1); }
+  100% { transform: translate(14%, 12%) scale(1.05); }
+}
+
+.profile-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(0, 255, 65, 0.35) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(0, 255, 65, 0.3) 75%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.profile-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 40%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    transparent 100%
+  );
+  border-radius: var(--radius-lg) var(--radius-lg) 50% 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.profile-card > *:not(.liquid-shine) {
+  position: relative;
+  z-index: 1;
+}
+
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  width: 100%;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid rgba(0, 255, 65, 0.35);
+  box-shadow: 0 0 16px rgba(0, 255, 65, 0.15);
+  background: rgba(0, 40, 10, 0.5);
+}
+
+/* Placeholder khi chưa có ảnh */
+.avatar.avatar-fallback,
+.avatar:not([src]),
+img.avatar[src=""] {
+  background:
+    linear-gradient(135deg, rgba(0, 255, 65, 0.15), rgba(0, 0, 0, 0.4));
+  /* empty box looks intentional */
+}
+
+.identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hacker-name {
+  margin: 0;
+  font-family: var(--font-hacker);
+  font-size: clamp(0.95rem, 3.5vw, 1.35rem);
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  text-shadow: 0 0 16px rgba(0, 255, 65, 0.5);
+}
+
+.bio {
+  margin: 0;
+  font-family: var(--font-terminal);
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.discord-status-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.discord-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid rgba(0, 255, 65, 0.45);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  min-height: 44px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.discord-status:hover {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: rgba(0, 255, 65, 0.28);
+}
+
+.discord-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.discord-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: rgba(0, 40, 10, 0.55);
+  border: 1px solid rgba(0, 255, 65, 0.25);
+}
+
+.discord-avatar:not([src]),
+.discord-avatar[src=""] {
+  background:
+    linear-gradient(135deg, rgba(0, 255, 65, 0.2), rgba(0, 0, 0, 0.45));
+}
+
+.status-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot-offline);
+  border: 2px solid rgba(8, 20, 10, 0.95);
+  box-sizing: border-box;
+  transition: background var(--duration), box-shadow var(--duration);
+}
+
+.status-dot.online {
+  background: var(--dot-online);
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.7);
+}
+.status-dot.idle {
+  background: var(--dot-idle);
+  box-shadow: 0 0 8px rgba(255, 224, 102, 0.5);
+}
+.status-dot.dnd {
+  background: var(--dot-dnd);
+  box-shadow: 0 0 8px rgba(255, 59, 59, 0.5);
+}
+
+.status-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.discord-username {
+  font-family: var(--font-hacker);
+  font-size: 0.6rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discord-activity {
+  font-family: var(--font-terminal);
+  font-size: 0.95rem;
+  color: var(--red);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discord-activity:empty { display: none; }
+
+
+.discord-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.discord-status-label {
+  flex-shrink: 0;
+  font-family: var(--font-terminal);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  opacity: 0.9;
+}
+
+.discord-status-label.is-online { color: var(--dot-online); }
+.discord-status-label.is-idle { color: var(--dot-idle); }
+.discord-status-label.is-dnd { color: var(--dot-dnd); }
+.discord-status-label.is-offline { color: var(--text-muted); opacity: 0.7; }
+
+.bio {
+  max-width: none;
+}
+
+.links-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.links-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  color: var(--green);
+  text-decoration: none;
+  opacity: 0.75;
+  transition: opacity var(--duration), transform var(--duration), color var(--duration), filter var(--duration);
+  cursor: pointer;
+  padding: 0;
+}
+
+.links-row a svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.links-row a:hover {
+  opacity: 1;
+  color: var(--green-bright);
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.55));
+}
+
+.links-row a:active { transform: scale(0.94); }
+
+/* Vùng hotzone góc dưới trái — rộng để dễ tìm khi hover */
+.music-zone {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 10px;
+  pointer-events: auto;
+}
+
+.music-zone[hidden] { display: none !important; }
+
+.music-btn {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  color: var(--green);
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  opacity: 0.08;
+  transition: opacity 0.25s ease, color 0.2s, filter 0.2s;
+}
+
+.music-zone:hover .music-btn,
+.music-btn:focus-visible {
+  opacity: 0.9;
+}
+
+.music-btn:hover {
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.5));
+}
+
+.music-btn.playing {
+  color: var(--red);
+  opacity: 0.15;
+}
+
+.music-zone:hover .music-btn.playing {
+  opacity: 0.95;
+}
+
+@media (min-width: 520px) {
+  .discord-status-group {
+    flex-direction: row;
+    gap: 10px;
+  }
+  .discord-status { flex: 1; min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  .profile { padding: 16px; }
+  .profile-card { width: min(520px, 94vw); padding: 28px 20px; gap: 22px; }
+  .hacker-name { font-size: 0.9rem; }
+  .avatar { width: 48px; height: 48px; border-radius: 12px; }
+  .links-row a { width: 26px; height: 26px; }
+  .links-row a svg { width: 16px; height: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-shine, .intro-text { animation: none; }
+  .profile-tilt { transition: none; }
+  .links-row a:hover { transform: none; }
+}
